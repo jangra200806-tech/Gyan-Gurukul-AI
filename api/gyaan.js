@@ -53,7 +53,7 @@ function validPlan(data, days) {
 async function callAI(system, user, jsonMode, maxTokens) {
   const apiKey = process.env.GROQ_API_KEY;
   const base = (process.env.AI_API_URL || 'https://api.groq.com/openai/v1').replace(/\/+$/, '');
-  const model = process.env.AI_MODEL || 'llama-3.3-70b-versatile';
+  const model = process.env.GROQ_MODEL || 'openai/gpt-oss-120b';
   if (!apiKey) {
     return { ok: false, error: 'GROQ_API_KEY configured nahi hai', hint: 'Vercel Environment Variables mein GROQ_API_KEY add karein.' };
   }

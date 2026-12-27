@@ -31,8 +31,8 @@ python -m http.server 3000
 Vercel dashboard -> Project -> Settings -> Environment Variables:
 
 - `GROQ_API_KEY` = aapki Groq API key
+- `GROQ_MODEL` = model id (default `openai/gpt-oss-120b`)
 - `AI_API_URL` = OpenAI-compatible base URL (default `https://api.groq.com/openai/v1`)
-- `AI_MODEL` = model id (default `llama-3.3-70b-versatile`)
 
 `.env.local` local reference ke liye hai; Vercel production mein env vars dashboard se aayenge. `.env.local` gitignored hai (secrets repo mein nahi).
 

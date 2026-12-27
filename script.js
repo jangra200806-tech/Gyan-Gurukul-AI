@@ -922,6 +922,51 @@ async function copyText(text) {
   }
 }
 
+function escapeHtml(text) {
+  return String(text)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
+function inlineMarkdown(text) {
+  return text
+    .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
+    .replace(/\*(.+?)\*/g, '<em>$1</em>')
+    .replace(/`(.+?)`/g, '<code>$1</code>');
+}
+
+function renderMarkdown(text) {
+  const lines = String(text).split('\n');
+  const out = [];
+  let inList = false;
+  lines.forEach(function (rawLine) {
+    const line = escapeHtml(rawLine);
+    const heading = line.match(/^#{1,3}\s+(.+)$/);
+    if (heading) {
+      if (inList) { out.push('</ul>'); inList = false; }
+      out.push('<h4>' + inlineMarkdown(heading[1]) + '</h4>');
+      return;
+    }
+    const listItem = line.match(/^[-*]\s+(.+)$/);
+    if (listItem) {
+      if (!inList) { out.push('<ul>'); inList = true; }
+      out.push('<li>' + inlineMarkdown(listItem[1]) + '</li>');
+      return;
+    }
+    if (inList) { out.push('</ul>'); inList = false; }
+    if (line.trim() === '') {
+      out.push('<br>');
+    } else {
+      out.push('<p>' + inlineMarkdown(line) + '</p>');
+    }
+  });
+  if (inList) out.push('</ul>');
+  return out.join('');
+}
+
 async function handleAsk(event) {
   if (event && typeof event.preventDefault === 'function') event.preventDefault();
   const topic = $('#askTopic').value.trim();
@@ -950,7 +995,7 @@ async function runAsk(topic, level) {
   try {
     const data = await callAI({ mode: 'ask', topic: topic, level: level });
     if (!data.ok || !data.text) throw new Error('Empty reply');
-    output.textContent = data.text;
+    output.innerHTML = renderMarkdown(data.text);
     status.textContent = 'Ready';
     status.classList.remove('is-busy');
     addStudied({
