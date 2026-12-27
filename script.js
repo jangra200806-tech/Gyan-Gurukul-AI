@@ -628,7 +628,17 @@ function updateStreak() {
 function renderStreak() {
   const el = $('#streakCount');
   if (el) {
-    el.textContent = String(updateStreak());
+    const prev = Number(el.textContent) || 0;
+    const next = updateStreak();
+    if (next > prev) {
+      const box = $('#streakBox');
+      if (box) {
+        box.classList.remove('flame-glow');
+        void box.offsetWidth;
+        box.classList.add('flame-glow');
+      }
+    }
+    el.textContent = String(next);
   }
 }
 
@@ -839,7 +849,13 @@ function switchTab(index, focus) {
     tab.tabIndex = active ? 0 : -1;
   });
   panels.forEach(function (panel) {
+    const wasHidden = panel.hidden;
     panel.hidden = Number(panel.id.replace('panel-', '')) !== index;
+    if (wasHidden && !panel.hidden) {
+      panel.classList.remove('panel-enter');
+      void panel.offsetWidth;
+      panel.classList.add('panel-enter');
+    }
   });
   if (focus) {
     const activeTab = tabs.filter(function (tab) { return Number(tab.dataset.tab) === index; })[0];
@@ -986,8 +1002,9 @@ async function runAsk(topic, level) {
     if (retry) retry.hidden = true;
     return;
   }
-  output.classList.remove('placeholder');
-  output.textContent = 'Samjh raha hoon...';
+  output.classList.remove('placeholder', 'ai-fade');
+  output.classList.add('is-loading');
+  output.innerHTML = '<span class="spinner" aria-hidden="true"></span><span>Samjh raha hoon...</span>';
   status.textContent = 'Soch raha hoon';
   status.classList.add('is-busy');
   button.disabled = true;
@@ -995,6 +1012,8 @@ async function runAsk(topic, level) {
   try {
     const data = await callAI({ mode: 'ask', topic: topic, level: level });
     if (!data.ok || !data.text) throw new Error('Empty reply');
+    output.classList.remove('is-loading');
+    output.classList.add('ai-fade');
     output.innerHTML = renderMarkdown(data.text);
     status.textContent = 'Ready';
     status.classList.remove('is-busy');
@@ -1009,6 +1028,7 @@ async function runAsk(topic, level) {
     renderQuizOptions();
     showToast('Topic save ho gaya. Quiz Me mein use kar sakte ho.');
   } catch (error) {
+    output.classList.remove('is-loading', 'ai-fade');
     status.textContent = 'Error';
     status.classList.remove('is-busy');
     output.classList.add('placeholder');
@@ -1236,6 +1256,20 @@ function nextQuestion() {
   }
 }
 
+function spawnLeafRain() {
+  const container = document.body;
+  for (let i = 0; i < 12; i++) {
+    const leaf = document.createElement('span');
+    leaf.className = 'leaf-rain';
+    leaf.textContent = '🍂';
+    leaf.style.left = (Math.random() * 100) + 'vw';
+    leaf.style.setProperty('--drift', (Math.random() * 80 - 40) + 'px');
+    leaf.style.animationDelay = (Math.random() * 0.4) + 's';
+    container.appendChild(leaf);
+    setTimeout(function () { leaf.remove(); }, 2400);
+  }
+}
+
 function showResult() {
   if (!quiz) return;
   const score = quiz.questions.reduce(function (total, question, index) {
@@ -1262,6 +1296,7 @@ function showResult() {
       last.classList.add('leaf-new');
       setTimeout(function () { last.classList.remove('leaf-new'); }, 700);
     }
+    spawnLeafRain();
   }
   showToast(passed ? (newLeaf ? 'Ek naya patta ped par joda!' : 'Pass! Is topic ka patta pehle se hai.') : 'Abhi fail - 3+ sahi se pass.');
 }
@@ -1654,6 +1689,70 @@ function bindEvents() {
   }
 }
 
+function initTilt() {
+  if (window.matchMedia && (window.matchMedia('(prefers-reduced-motion: reduce)').matches || window.matchMedia('(max-width: 760px)').matches)) return;
+  const cards = $$('.card, .topic-card');
+  cards.forEach(function (card) {
+    card.addEventListener('mousemove', function (event) {
+      const rect = card.getBoundingClientRect();
+      const x = (event.clientX - rect.left) / rect.width - 0.5;
+      const y = (event.clientY - rect.top) / rect.height - 0.5;
+      card.style.transform = 'perspective(900px) rotateY(' + (x * 8).toFixed(2) + 'deg) rotateX(' + (-y * 8).toFixed(2) + 'deg) translateZ(8px)';
+    });
+    card.addEventListener('mouseleave', function () {
+      card.style.transform = '';
+    });
+  });
+}
+
+function initRipples() {
+  document.addEventListener('click', function (event) {
+    const btn = event.target.closest('.btn');
+    if (!btn) return;
+    const rect = btn.getBoundingClientRect();
+    const span = document.createElement('span');
+    span.className = 'ripple';
+    const size = Math.max(rect.width, rect.height);
+    span.style.width = size + 'px';
+    span.style.height = size + 'px';
+    span.style.left = (event.clientX - rect.left - size / 2) + 'px';
+    span.style.top = (event.clientY - rect.top - size / 2) + 'px';
+    btn.appendChild(span);
+    span.addEventListener('animationend', function () { span.remove(); });
+  });
+}
+
+function initTypewriter() {
+  const el = $('#heroTypewriter');
+  if (!el) return;
+  const phrases = ['Aaj kya seekhoge?', 'Kuch bhi pucho', 'Quiz se khud ko parkho'];
+  let pi = 0, ci = 0, deleting = false;
+  function tick() {
+    const phrase = phrases[pi];
+    if (!deleting) {
+      ci++;
+      el.textContent = phrase.slice(0, ci);
+      if (ci === phrase.length) { deleting = true; setTimeout(tick, 1400); return; }
+    } else {
+      ci--;
+      el.textContent = phrase.slice(0, ci);
+      if (ci === 0) { deleting = false; pi = (pi + 1) % phrases.length; }
+    }
+    setTimeout(tick, deleting ? 45 : 85);
+  }
+  tick();
+}
+
+function revealHeadings() {
+  $$('.panel-head h2').forEach(function (h) {
+    if (h.dataset.revealed) return;
+    h.dataset.revealed = '1';
+    const words = h.textContent.trim().split(/\s+/);
+    h.innerHTML = words.map(function (w, i) {
+      return '<span class="rev-word" style="animation-delay:' + (i * 0.08) + 's">' + escapeHtml(w) + '</span>';
+    }).join(' ');
+  });
+}
 function init() {
   updateStreak();
   renderStreak();
@@ -1662,6 +1761,10 @@ function init() {
   updateCharCount();
   renderTopic(pickTopic());
   bindEvents();
+  initTilt();
+  initRipples();
+  initTypewriter();
+  revealHeadings();
 }
 
 if (document.readyState === 'loading') {
