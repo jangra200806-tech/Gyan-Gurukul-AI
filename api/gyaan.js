@@ -130,6 +130,15 @@ async function handleQuiz(body) {
   return { ok: true, questions: questions };
 }
 
+async function handleExplain(body) {
+  const headline = String(body.headline || '').trim();
+  if (!headline) return { ok: false, error: 'Headline required' };
+  if (headline.length > 500) return { ok: false, error: 'Headline bahut lamba hai' };
+  const system = 'You are a helpful teacher. Explain in simple Hinglish only the words and concepts present in the given headline. Do not add any new facts, events, numbers, or claims beyond the headline. Keep it short. End with: "Ye sirf headline par aadharit hai, poori khabar link par padhein."';
+  const result = await callAI(system, 'Headline: ' + headline, false, 400);
+  if (!result.ok) return result;
+  return { ok: true, text: result.text };
+}
 async function handlePlan(body) {
   const goal = String(body.goal || '').trim();
   const days = Number(body.days);
@@ -155,6 +164,7 @@ module.exports = async function handler(req, res) {
   const mode = body.mode;
   let result;
   if (mode === 'ask') result = await handleAsk(body);
+  else if (mode === 'explain') result = await handleExplain(body);
   else if (mode === 'quiz') result = await handleQuiz(body);
   else if (mode === 'plan') result = await handlePlan(body);
   else result = { ok: false, error: 'Unknown mode' };

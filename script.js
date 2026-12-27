@@ -862,6 +862,7 @@ function switchTab(index, focus) {
     if (activeTab) activeTab.focus();
   }
   if (index === 4) renderQuizOptions();
+  if (index === 7) loadAiNews();
 }
 
 async function callAI(payload) {
@@ -1687,6 +1688,46 @@ function bindEvents() {
       }
     });
   }
+
+  const aiNewsRetry = $('#aiNewsRetryBtn');
+  if (aiNewsRetry) aiNewsRetry.addEventListener('click', loadAiNews);
+
+  const aiGyaanBtn = $('#aiGyaanBtn');
+  if (aiGyaanBtn) aiGyaanBtn.addEventListener('click', aiGyaan);
+
+  const aiSawaalBtn = $('#aiSawaalBtn');
+  if (aiSawaalBtn) aiSawaalBtn.addEventListener('click', aiSawaal);
+
+  const aiSawaalInput = $('#aiSawaalInput');
+  if (aiSawaalInput) {
+    aiSawaalInput.addEventListener('keydown', function (e) {
+      if (e.key === 'Enter') aiSawaal();
+    });
+  }
+
+  const aiChips = $('#aiChips');
+  if (aiChips) {
+    aiChips.addEventListener('click', function (e) {
+      const btn = e.target.closest('.chip-btn');
+      if (!btn) return;
+      const q = btn.getAttribute('data-q') || btn.textContent;
+      $('#aiSawaalInput').value = q;
+      aiSawaal();
+    });
+  }
+
+  const aiQuizBtn = $('#aiQuizBtn');
+  if (aiQuizBtn) {
+    aiQuizBtn.addEventListener('click', function () {
+      const topic = TOPICS.find(function (t) { return t.id === 'ai-basics'; });
+      if (!topic) return;
+      switchTab(4, false);
+      beginQuiz(topic, topic.questions);
+    });
+  }
+
+  var shuruBtn = $('#heroStartBtn');
+  if (shuruBtn) shuruBtn.addEventListener('click', function () { switchTab(1, false); });
 }
 
 function initTilt() {
@@ -1753,6 +1794,147 @@ function revealHeadings() {
     }).join(' ');
   });
 }
+const AI_GYAAN_CONCEPTS = ['Machine Learning', 'LLM', 'Prompt', 'Chatbot', 'Neural Network', 'Token', 'Embedding', 'Fine-tuning'];
+
+function getAiGyaanSeen() {
+  const list = readJSON('gg_ai_gyaan_seen', []);
+  return Array.isArray(list) ? list : [];
+}
+
+function markAiGyaanSeen(concept) {
+  const list = getAiGyaanSeen();
+  if (list.indexOf(concept) === -1) {
+    list.push(concept);
+    writeJSON('gg_ai_gyaan_seen', list);
+  }
+}
+
+async function loadAiNews() {
+  const container = $('#aiNewsContainer');
+  const retry = $('#aiNewsRetryBtn');
+  if (!container) return;
+  container.innerHTML = '<p class="muted">Khabrein load ho rahi hain...</p>';
+  if (retry) retry.hidden = true;
+  try {
+    const res = await fetch('/api/news');
+    const data = await res.json().catch(function () { return {}; });
+    if (!res.ok || !data.ok) throw new Error((data && data.error) || 'Feed load nahi hua');
+    const items = Array.isArray(data.items) ? data.items : [];
+    if (!items.length) {
+      container.innerHTML = '<p class="muted">Koi khabar nahi mili.</p>';
+      if (retry) retry.hidden = false;
+      return;
+    }
+    container.innerHTML = '';
+    items.forEach(function (item) {
+      const card = document.createElement('div');
+      card.className = 'ai-news-card';
+      const h = document.createElement('h4');
+      h.textContent = item.title;
+      const meta = document.createElement('p');
+      meta.className = 'ai-news-meta';
+      meta.textContent = (item.source || 'Google News') + (item.date ? ' · ' + item.date : '');
+      const link = document.createElement('a');
+      link.href = item.link;
+      link.target = '_blank';
+      link.rel = 'noopener noreferrer';
+      link.textContent = 'Poora padho';
+      const btn = document.createElement('button');
+      btn.className = 'btn btn-ghost btn-sm';
+      btn.type = 'button';
+      btn.textContent = 'Aasaan bhasha mein samjhao';
+      const out = document.createElement('div');
+      out.className = 'output placeholder';
+      out.style.minHeight = '60px';
+      out.textContent = 'Yahan samjhaya jayega...';
+      btn.addEventListener('click', async function () {
+        btn.disabled = true;
+        out.classList.remove('placeholder');
+        out.classList.add('is-loading');
+        out.innerHTML = '<span class="spinner" aria-hidden="true"></span><span>Samjh raha hoon...</span>';
+        try {
+          const d = await callAI({ mode: 'explain', headline: item.title });
+          if (!d.ok || !d.text) throw new Error('Empty');
+          out.classList.remove('is-loading');
+          out.classList.add('ai-fade');
+          out.innerHTML = renderMarkdown(d.text);
+        } catch (e) {
+          out.classList.remove('is-loading');
+          out.classList.add('placeholder');
+          out.textContent = friendlyAIError(e);
+        } finally {
+          btn.disabled = false;
+        }
+      });
+      const btnRow = document.createElement('div');
+      btnRow.className = 'btn-row';
+      btnRow.appendChild(link);
+      btnRow.appendChild(btn);
+      card.appendChild(h);
+      card.appendChild(meta);
+      card.appendChild(btnRow);
+      card.appendChild(out);
+      container.appendChild(card);
+    });
+  } catch (e) {
+    container.innerHTML = '<p class="muted">Khabrein load nahi hui.</p>';
+    if (retry) retry.hidden = false;
+  }
+}
+
+async function aiGyaan() {
+  const out = $('#aiGyaanOutput');
+  const btn = $('#aiGyaanBtn');
+  if (!out || !btn) return;
+  const seen = getAiGyaanSeen();
+  let concept = AI_GYAAN_CONCEPTS.find(function (c) { return seen.indexOf(c) === -1; });
+  if (!concept) { writeJSON('gg_ai_gyaan_seen', []); concept = AI_GYAAN_CONCEPTS[0]; }
+  btn.disabled = true;
+  out.classList.remove('placeholder');
+  out.classList.add('is-loading');
+  out.innerHTML = '<span class="spinner" aria-hidden="true"></span><span>Samjh raha hoon...</span>';
+  try {
+    const data = await callAI({ mode: 'ask', topic: 'Explain the AI concept "' + concept + '" in simple Hinglish with a real-world example.', level: 'normal' });
+    if (!data.ok || !data.text) throw new Error('Empty');
+    out.classList.remove('is-loading');
+    out.classList.add('ai-fade');
+    out.innerHTML = '<strong>' + escapeHtml(concept) + '</strong><br><br>' + renderMarkdown(data.text);
+    markAiGyaanSeen(concept);
+  } catch (e) {
+    out.classList.remove('is-loading');
+    out.classList.add('placeholder');
+    out.textContent = friendlyAIError(e);
+  } finally {
+    btn.disabled = false;
+  }
+}
+
+async function aiSawaal() {
+  const input = $('#aiSawaalInput');
+  const out = $('#aiSawaalOutput');
+  const btn = $('#aiSawaalBtn');
+  if (!input || !out || !btn) return;
+  const q = input.value.trim();
+  if (!q) { out.classList.add('placeholder'); out.textContent = 'Pehle sawaal likho.'; return; }
+  btn.disabled = true;
+  out.classList.remove('placeholder');
+  out.classList.add('is-loading');
+  out.innerHTML = '<span class="spinner" aria-hidden="true"></span><span>Samjh raha hoon...</span>';
+  try {
+    const data = await callAI({ mode: 'ask', topic: q, level: 'normal' });
+    if (!data.ok || !data.text) throw new Error('Empty');
+    out.classList.remove('is-loading');
+    out.classList.add('ai-fade');
+    out.innerHTML = renderMarkdown(data.text);
+  } catch (e) {
+    out.classList.remove('is-loading');
+    out.classList.add('placeholder');
+    out.textContent = friendlyAIError(e);
+  } finally {
+    btn.disabled = false;
+  }
+}
+
 function init() {
   updateStreak();
   renderStreak();
