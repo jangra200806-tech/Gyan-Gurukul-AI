@@ -100,6 +100,7 @@
         <div class="topic-actions">
           <button class="btn btn-primary" id="nextTopicBtn" type="button">Naya Gyaan dhoondo</button>
           <button class="btn btn-ghost" id="quizThisTopicBtn" type="button">Is par quiz karo</button>
+          <button class="btn btn-ghost btn-sm" id="copyTopicBtn" type="button">Copy</button>
         </div>
       </article>
       <p class="hint" id="topicHint">Topic save ho jata hai taaki Quiz Me mein use kar sake.</p>
@@ -131,9 +132,13 @@
         <div class="card result-card">
           <div class="result-head">
             <h3>Jawab</h3>
-            <span class="pill" id="askStatus">Ready</span>
+            <div class="result-actions">
+              <button class="btn btn-ghost btn-sm" id="copyAskBtn" type="button">Copy</button>
+              <span class="pill" id="askStatus">Ready</span>
+            </div>
           </div>
           <div class="output placeholder" id="askOutput">Yahan AI ka jawab aayega...</div>
+          <button class="btn btn-ghost" id="askRetryBtn" type="button" hidden>Dobara try karo</button>
         </div>
       </div>
     </section>
@@ -160,6 +165,7 @@
           <p class="gist" id="summaryGist"></p>
           <h4>Mukhya points</h4>
           <ul class="points-list" id="summaryPoints"></ul>
+          <button class="btn btn-ghost btn-sm" id="copySummaryBtn" type="button">Copy</button>
         </div>
       </div>
     </section>
@@ -236,9 +242,13 @@
         <div class="card result-card">
           <div class="result-head">
             <h3>Aapka plan</h3>
-            <span class="pill" id="planStatus">Ready</span>
+            <div class="result-actions">
+              <button class="btn btn-ghost btn-sm" id="copyPlanBtn" type="button">Copy</button>
+              <span class="pill" id="planStatus">Ready</span>
+            </div>
           </div>
           <div class="output placeholder" id="planOutput">Yahan day-wise plan aayega...</div>
+          <button class="btn btn-ghost" id="planRetryBtn" type="button" hidden>Dobara try karo</button>
         </div>
       </div>
     </section>

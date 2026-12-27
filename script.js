@@ -750,6 +750,7 @@ function renderQuizOptions() {
   const empty = $('#quizEmpty');
   const start = $('#startQuizBtn');
   if (!select) return;
+  const previous = select.value;
   const studied = getStudied();
   select.innerHTML = '';
   if (!studied.length) {
@@ -772,10 +773,15 @@ function renderQuizOptions() {
     option.textContent = topic.title + count;
     select.appendChild(option);
   });
+  if (previous && studied.some(function (topic) { return topic.id === previous; })) {
+    select.value = previous;
+  }
 }
 
 let currentTopic = null;
 let quiz = null;
+let lastAsk = null;
+let lastPlan = null;
 
 function pickTopic() {
   const seen = getSeen();
@@ -869,7 +875,7 @@ function friendlyAIError(error) {
   const message = ((error && error.message) || '') + ' ' + ((error && error.hint) || '');
   const lower = message.toLowerCase();
   if (lower.indexOf('api_key') !== -1 || lower.indexOf('503') !== -1 || lower.indexOf('not configured') !== -1 || lower.indexOf('configure') !== -1) {
-    return 'AI ab configure nahi hai. README ke steps se API key / environment variable add karke phir try karein. Aaj ka Gyaan, Summarizer aur Gyaan Ped offline chalte hain.';
+    return 'AI ab configure nahi hai. README ke steps se GROQ_API_KEY / environment variable add karke phir try karein. Aaj ka Gyaan, Summarizer aur Gyaan Ped offline chalte hain.';
   }
   if (error && error.name === 'AbortError') {
     return 'Time out ho gaya. Thoda baad mein dobara try karein.';
@@ -890,16 +896,49 @@ function showToast(message) {
   toastTimer = setTimeout(function () { toast.classList.remove('show'); }, 2800);
 }
 
+async function copyText(text) {
+  const value = String(text || '').trim();
+  if (!value) return false;
+  try {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      await navigator.clipboard.writeText(value);
+      return true;
+    }
+  } catch (error) {
+    // fallback below
+  }
+  try {
+    const textarea = document.createElement('textarea');
+    textarea.value = value;
+    textarea.style.position = 'fixed';
+    textarea.style.left = '-9999px';
+    document.body.appendChild(textarea);
+    textarea.select();
+    const ok = document.execCommand('copy');
+    document.body.removeChild(textarea);
+    return ok;
+  } catch (error) {
+    return false;
+  }
+}
+
 async function handleAsk(event) {
-  event.preventDefault();
+  if (event && typeof event.preventDefault === 'function') event.preventDefault();
   const topic = $('#askTopic').value.trim();
   const level = $('#askLevel').value;
+  lastAsk = { topic: topic, level: level };
+  await runAsk(topic, level);
+}
+
+async function runAsk(topic, level) {
   const output = $('#askOutput');
   const status = $('#askStatus');
   const button = $('#askBtn');
+  const retry = $('#askRetryBtn');
   if (!topic) {
     output.classList.add('placeholder');
     output.textContent = 'Pehle ek topic ya sawaal likho.';
+    if (retry) retry.hidden = true;
     return;
   }
   output.classList.remove('placeholder');
@@ -907,6 +946,7 @@ async function handleAsk(event) {
   status.textContent = 'Soch raha hoon';
   status.classList.add('is-busy');
   button.disabled = true;
+  if (retry) retry.hidden = true;
   try {
     const data = await callAI({ mode: 'ask', topic: topic, level: level });
     if (!data.ok || !data.text) throw new Error('Empty reply');
@@ -928,6 +968,7 @@ async function handleAsk(event) {
     status.classList.remove('is-busy');
     output.classList.add('placeholder');
     output.textContent = friendlyAIError(error);
+    if (retry) retry.hidden = false;
   } finally {
     button.disabled = false;
   }
@@ -1069,6 +1110,11 @@ async function handleSummarize() {
     li.textContent = point;
     points.appendChild(li);
   });
+  if (!result.points.length) {
+    const li = document.createElement('li');
+    li.textContent = 'Koi mukhya points nahi bane. Thoda lamba text try karein.';
+    points.appendChild(li);
+  }
 }
 
 function showQuizNote(message) {
@@ -1164,6 +1210,14 @@ function showResult() {
     : score + ' sahi. Pass ke liye kam se kam 3 sahi chahiye. Thoda revise karke dobara kosiye.';
   renderReview();
   renderPed();
+  if (newLeaf) {
+    const leaves = $$('.leaf', $('#treeLeaves'));
+    const last = leaves[leaves.length - 1];
+    if (last) {
+      last.classList.add('leaf-new');
+      setTimeout(function () { last.classList.remove('leaf-new'); }, 700);
+    }
+  }
   showToast(passed ? (newLeaf ? 'Ek naya patta ped par joda!' : 'Pass! Is topic ka patta pehle se hai.') : 'Abhi fail - 3+ sahi se pass.');
 }
 
@@ -1390,20 +1444,28 @@ function renderPlan(plan) {
 }
 
 async function handlePlan(event) {
-  event.preventDefault();
+  if (event && typeof event.preventDefault === 'function') event.preventDefault();
   const goal = $('#planGoal').value.trim();
   const days = Number($('#planDays').value);
+  lastPlan = { goal: goal, days: days };
+  await runPlan(goal, days);
+}
+
+async function runPlan(goal, days) {
   const output = $('#planOutput');
   const status = $('#planStatus');
   const button = $('#planBtn');
+  const retry = $('#planRetryBtn');
   if (!goal) {
     output.classList.add('placeholder');
     output.textContent = 'Pehle goal likho.';
+    if (retry) retry.hidden = true;
     return;
   }
   if (!Number.isInteger(days) || days < 1 || days > 365) {
     output.classList.remove('placeholder');
     output.textContent = 'Din 1 se 365 ke beech daalein.';
+    if (retry) retry.hidden = true;
     return;
   }
   output.classList.remove('placeholder');
@@ -1411,6 +1473,7 @@ async function handlePlan(event) {
   status.textContent = 'Soch raha hoon';
   status.classList.add('is-busy');
   button.disabled = true;
+  if (retry) retry.hidden = true;
   try {
     const data = await callAI({ mode: 'plan', goal: goal, days: days });
     if (!data.ok || !data.plan || !Array.isArray(data.plan.days) || data.plan.days.length !== days) throw new Error('Invalid plan');
@@ -1423,6 +1486,7 @@ async function handlePlan(event) {
     status.textContent = 'Fallback';
     status.classList.remove('is-busy');
     showToast('AI available nahi ya plan fail, basic plan banaya gaya.');
+    if (retry) retry.hidden = false;
   } finally {
     button.disabled = false;
   }
@@ -1495,6 +1559,54 @@ function bindEvents() {
     renderPed();
     showToast('Progress reset ho gaya.');
   });
+
+  $('#copyTopicBtn').addEventListener('click', async function () {
+    if (!currentTopic) return;
+    const text = currentTopic.title + '\n\n' + currentTopic.body.join('\n\n') + '\n\n' + 'Khayal rakho: ' + currentTopic.takeaway;
+    const ok = await copyText(text);
+    showToast(ok ? 'Topic copy ho gaya.' : 'Copy nahi ho paya.');
+  });
+
+  $('#copyAskBtn').addEventListener('click', async function () {
+    const output = $('#askOutput');
+    const ok = await copyText(output ? output.textContent : '');
+    showToast(ok ? 'Jawab copy ho gaya.' : 'Copy nahi ho paya.');
+  });
+
+  $('#copySummaryBtn').addEventListener('click', async function () {
+    const gist = $('#summaryGist').textContent;
+    const points = $$('#summaryPoints li').map(function (li) { return '- ' + li.textContent; }).join('\n');
+    const ok = await copyText(gist + '\n\n' + points);
+    showToast(ok ? 'Points copy ho gaye.' : 'Copy nahi ho paya.');
+  });
+
+  $('#copyPlanBtn').addEventListener('click', async function () {
+    const output = $('#planOutput');
+    const ok = await copyText(output ? output.innerText : '');
+    showToast(ok ? 'Plan copy ho gaya.' : 'Copy nahi ho paya.');
+  });
+
+  const askRetry = $('#askRetryBtn');
+  if (askRetry) {
+    askRetry.addEventListener('click', function () {
+      if (lastAsk) {
+        $('#askTopic').value = lastAsk.topic;
+        $('#askLevel').value = lastAsk.level;
+        runAsk(lastAsk.topic, lastAsk.level);
+      }
+    });
+  }
+
+  const planRetry = $('#planRetryBtn');
+  if (planRetry) {
+    planRetry.addEventListener('click', function () {
+      if (lastPlan) {
+        $('#planGoal').value = lastPlan.goal;
+        $('#planDays').value = lastPlan.days;
+        runPlan(lastPlan.goal, lastPlan.days);
+      }
+    });
+  }
 }
 
 function init() {

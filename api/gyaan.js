@@ -51,11 +51,11 @@ function validPlan(data, days) {
 }
 
 async function callAI(system, user, jsonMode, maxTokens) {
-  const apiKey = process.env.AI_API_KEY || process.env.OPENAI_API_KEY;
-  const base = (process.env.AI_API_URL || 'https://api.openai.com/v1').replace(/\/+$/, '');
-  const model = process.env.AI_MODEL || process.env.OPENAI_MODEL || 'gpt-4o-mini';
+  const apiKey = process.env.GROQ_API_KEY;
+  const base = (process.env.AI_API_URL || 'https://api.groq.com/openai/v1').replace(/\/+$/, '');
+  const model = process.env.AI_MODEL || 'llama-3.3-70b-versatile';
   if (!apiKey) {
-    return { ok: false, error: 'AI_API_KEY configured nahi hai', hint: 'Environment variables mein AI_API_KEY add karein.' };
+    return { ok: false, error: 'GROQ_API_KEY configured nahi hai', hint: 'Vercel Environment Variables mein GROQ_API_KEY add karein.' };
   }
   let response;
   try {
@@ -158,6 +158,6 @@ module.exports = async function handler(req, res) {
   else if (mode === 'quiz') result = await handleQuiz(body);
   else if (mode === 'plan') result = await handlePlan(body);
   else result = { ok: false, error: 'Unknown mode' };
-  const status = result.ok ? 200 : (result.error === 'AI_API_KEY configured nahi hai' ? 503 : 400);
+  const status = result.ok ? 200 : (result.error === 'GROQ_API_KEY configured nahi hai' ? 503 : 400);
   res.status(status).json(result);
 };
