@@ -226,9 +226,24 @@ button { color: inherit; }
   color: var(--text-muted);
 }
 
+.bg-float {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+.bg-float span, .bg-float i {
+  position: absolute;
+  color: rgba(74, 222, 128, 0.07);
+  font-style: normal;
+  pointer-events: none;
+}
+.bg-float i { opacity: 0.05; }
+
 .hero {
   perspective: 1400px;
-  padding: 18px 0 10px;
+  padding: 12px 0 6px;
   overflow: hidden;
   position: relative;
   z-index: 1;
@@ -270,7 +285,7 @@ button { color: inherit; }
 
 .hero-stage {
   position: relative;
-  height: 260px;
+  height: 240px;
   perspective: 900px;
   transform-style: preserve-3d;
 }
@@ -306,10 +321,19 @@ button { color: inherit; }
   height: 100%;
   background: linear-gradient(135deg, #2a3a2a, #1a1d1a);
   border: 1px solid var(--border);
+  box-shadow: 0 0 18px rgba(74, 222, 128, 0.10), inset 0 0 16px rgba(74, 222, 128, 0.05);
 }
 
 .book-left { left: 0; transform-origin: right; border-radius: 6px 0 0 6px; }
 .book-right { right: 0; transform-origin: left; border-radius: 0 6px 6px 0; animation: bookOpen 5s ease-in-out infinite; }
+.page-lines {
+  position: absolute;
+  inset: 24px 14px 22px;
+  opacity: 0.5;
+  pointer-events: none;
+  border-radius: 4px;
+  background-image: repeating-linear-gradient(180deg, transparent, transparent 15px, rgba(74, 222, 128, 0.12) 15px, rgba(74, 222, 128, 0.12) 17px);
+}
 
 .book-pages {
   position: absolute;
@@ -320,7 +344,7 @@ button { color: inherit; }
   background: linear-gradient(180deg, #202420, #1a1d1a);
   transform: translateZ(-6px);
   border-radius: 2px 6px 6px 2px;
-  box-shadow: 0 0 0 1px var(--border);
+  box-shadow: 0 0 0 1px var(--border), 0 0 22px rgba(74, 222, 128, 0.14);
   animation: pagesTurn 6s ease-in-out infinite;
 }
 
@@ -381,7 +405,7 @@ button { color: inherit; }
 
 .tabs {
   display: grid;
-  grid-template-columns: repeat(6, minmax(0, 1fr));
+  grid-template-columns: repeat(7, minmax(0, 1fr));
   gap: 8px;
   padding: 10px 0;
   perspective: 700px;
@@ -910,7 +934,7 @@ form > .hint { margin-top: 12px; }
   .hero-stage { height: 200px; }
   .book3d { transform: translate(-50%, -50%) rotateY(-8deg) rotateX(4deg) scale(0.85); }
   .tabs-scroll { overflow-x: auto; padding-bottom: 2px; }
-  .tabs { grid-template-columns: repeat(6, auto); min-width: 620px; gap: 6px; padding: 10px 0 12px; }
+  .tabs { grid-template-columns: repeat(7, auto); min-width: 720px; gap: 6px; padding: 10px 0 12px; }
   .tab { flex: 0 0 auto; min-width: 96px; padding: 9px 10px; font-size: 0.72rem; }
   .tab svg { width: 17px; height: 17px; }
   main { padding-top: 20px; }
@@ -940,4 +964,71 @@ form > .hint { margin-top: 12px; }
     transform: none !important;
     transition: none !important;
   }
+}
+
+/* AI Duniya additions */
+.ai-news-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 14px;
+  margin-top: 14px;
+}
+
+.ai-news-card {
+  padding: 16px;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background: var(--card-2);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.ai-news-card h4 {
+  margin: 0;
+  font-size: 1rem;
+  color: var(--text);
+  line-height: 1.35;
+}
+
+.ai-news-meta {
+  font-size: 0.78rem;
+  color: var(--text-muted);
+}
+
+.ai-news-card .btn-row {
+  margin-top: 6px;
+}
+
+.ai-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 10px 0 12px;
+}
+
+.chip-btn {
+  padding: 6px 12px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--card);
+  color: var(--accent);
+  font-size: 0.82rem;
+  cursor: pointer;
+  transition: background 0.15s, border-color 0.15s;
+}
+
+.chip-btn:hover {
+  background: rgba(74, 222, 128, 0.1);
+  border-color: var(--border-strong);
+}
+
+.ai-sawaal-row {
+  display: flex;
+  gap: 8px;
+  margin: 10px 0 12px;
+}
+
+.ai-sawaal-row input {
+  flex: 1;
 }

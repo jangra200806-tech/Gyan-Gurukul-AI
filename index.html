@@ -15,7 +15,6 @@
   <a class="skip-link" href="#main-content">Content par jao</a>
 
   <div class="bg-float" aria-hidden="true">
-    <span>अ</span><span>आ</span><span>क</span><span>ज्ञ</span>
     <i></i><i></i><i></i><i></i>
   </div>
 
@@ -45,29 +44,28 @@
         <span class="streak-unit">din</span>
       </div>
     </div>
-    <div class="tagline">
-      <div class="wrap">
-        <p>Virasat ke rang mein naya Gyaan — 2 minute mein padhne layak, roz thoda sa.</p>
-      </div>
-    </div>
   </header>
 
   <section class="hero" aria-label="Gyaan Gurukul AI">
     <div class="wrap hero-inner">
       <div class="hero-copy">
-        <p class="hero-kicker">Virasat · Gyaan · AI</p>
-        <h1 class="hero-title">Gyaan Gurukul AI</h1>
-        <p class="hero-tag">Roz kuch naya seekho — <span id="heroTypewriter" class="typewriter"></span></p>
+        <h1 class="hero-title">Aaj kya seekhoge?</h1>
+        <p class="hero-tag"><span id="heroTypewriter" class="typewriter"></span></p>
+        <button class="btn btn-primary" id="heroStartBtn" type="button">Shuru karo</button>
       </div>
       <div class="hero-stage" aria-hidden="true">
         <div class="book3d">
-          <div class="book-cover book-left"></div>
+          <div class="book-cover book-left">
+            <div class="page-lines"></div>
+          </div>
           <div class="book-spine"></div>
-          <div class="book-cover book-right"></div>
+          <div class="book-cover book-right">
+            <div class="page-lines"></div>
+          </div>
           <div class="book-pages"></div>
         </div>
         <div class="float-letters">
-          <span>अ</span><span>Ω</span><span>∑</span><span>ज्ञ</span><span>∞</span><span>π</span>
+          <span>अ</span><span>आ</span><span>क</span><span>ज्ञ</span><span>Ω</span><span>∑</span>
         </div>
       </div>
     </div>
@@ -99,6 +97,10 @@
         <button class="tab" id="tab-6" role="tab" aria-selected="false" aria-controls="panel-6" data-tab="6">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21v-7.2"/><path d="M12 13.4c-4.6 0-7.6-2.2-7.6-6.4 3.4 0 6.4 1.4 7.6 4 1.2-2.6 4.2-4 7.6-4 0 4.2-3 6.4-7.6 6.4Z"/><path d="M12 17.4c-2.8 0-4.8-1.4-4.8-4 1.9 0 3.5.9 4.8 2.6 1.3-1.7 3-2.6 4.8-2.6 0 2.6-2 4-4.8 4Z"/></svg>
           <span>Gyaan Ped</span>
+        </button>
+        <button class="tab" id="tab-7" role="tab" aria-selected="false" aria-controls="panel-7" data-tab="7">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9 12h6M12 9v6"/></svg>
+          <span>AI Duniya</span>
         </button>
       </div>
     </div>
@@ -335,6 +337,51 @@
           <p class="hint">Ek hi topic ka quiz dobara pass karne par naya patta nahi badhega. Retake par score dobara dikhayega.</p>
           <button class="btn btn-ghost btn-block" id="pedResetBtn" type="button">Progress reset karo</button>
         </aside>
+      </div>
+    </section>
+
+    <section class="panel" id="panel-7" role="tabpanel" aria-labelledby="tab-7" tabindex="0" hidden>
+      <div class="panel-head">
+        <p class="kicker">Tab 07 · AI Duniya</p>
+        <h2>AI Duniya</h2>
+        <p class="panel-sub">Taaza AI khabrein, concepts, sawaal aur quiz — ek jagah.</p>
+      </div>
+
+      <div class="card">
+        <h3>AI Updates</h3>
+        <p class="muted">Google News se taaza AI khabrein (pichhle 7 din).</p>
+        <div id="aiNewsContainer" class="ai-news-grid"></div>
+        <div class="btn-row">
+          <button class="btn btn-ghost" id="aiNewsRetryBtn" type="button" hidden>Dobara try karo</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>AI Gyaan</h3>
+        <p class="muted">Ek AI concept simple Hinglish mein samjho.</p>
+        <button class="btn btn-primary" id="aiGyaanBtn" type="button">Naya concept samjhao</button>
+        <div class="output placeholder" id="aiGyaanOutput">Yahan concept aayega...</div>
+      </div>
+
+      <div class="card">
+        <h3>AI Sawaal</h3>
+        <p class="muted">AI se juda sawaal pucho.</p>
+        <div class="ai-chips" id="aiChips">
+          <button class="chip-btn" type="button" data-q="AI kya hai?">AI kya hai?</button>
+          <button class="chip-btn" type="button" data-q="Prompt kaise likhein?">Prompt kaise likhein?</button>
+          <button class="chip-btn" type="button" data-q="LLM kaise kaam karta hai?">LLM kaise kaam karta hai?</button>
+        </div>
+        <div class="ai-sawaal-row">
+          <input type="text" id="aiSawaalInput" placeholder="Apna sawaal likho..." />
+          <button class="btn btn-primary" id="aiSawaalBtn" type="button">Pucho</button>
+        </div>
+        <div class="output placeholder" id="aiSawaalOutput">Yahan jawab aayega...</div>
+      </div>
+
+      <div class="card">
+        <h3>AI Quiz</h3>
+        <p class="muted">AI basics par 5 MCQ. 3+ sahi = pass, Gyaan Ped par patta milega.</p>
+        <button class="btn btn-primary" id="aiQuizBtn" type="button">AI Quiz shuru karo</button>
       </div>
     </section>
   </main>
