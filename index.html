@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Gyaan Gurukul AI — roz kuch naya seekho: aaj ka Gyaan, sawaal, summary, quiz, plan aur Gyaan Ped.">
+  <title>Gyaan Gurukul AI — Roz kuch naya</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23f4e9d6'/%3E%3Cpath d='M32 14c-9 0-15 6-15 15 0 6 4 10 9 13 1-7 5-11 11-13 6 2 9 7 9 13 0-9-6-15-15-15Z' fill='none' stroke='%23332015' stroke-width='3'/%3E%3Cpath d='M32 24c-3 0-5 2-5 5 0 3 2 5 5 7 3-2 5-4 5-7 0-3-2-5-5-5Z' fill='%23e07b26'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Content par jao</a>
+
+  <header class="site-header">
+    <div class="header-rule" aria-hidden="true"></div>
+    <div class="wrap header-inner">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 64 64" role="presentation">
+            <path d="M32 12c-11 0-18 7-18 17 0 7 5 12 11 15 1.5-8 6-13 12-15 6 2 10.5 7 12 15 6-3 11-8 11-15 0-10-7-17-18-17Z" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linejoin="round"/>
+            <path d="M32 24c-4 0-7 3-7 8 0 4 3 7 7 11 4-4 7-7 7-11 0-5-3-8-7-8Z" fill="currentColor" opacity=".82"/>
+            <path d="M32 30v20" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>
+          </svg>
+        </span>
+        <span class="brand-text">
+          <span class="brand-name">Gyaan Gurukul <span class="ai-badge">AI</span></span>
+          <span class="brand-sub">roz ka naya Gyaan</span>
+        </span>
+      </div>
+
+      <div class="streak" id="streakBox" title="Roz seekhne ki streak">
+        <svg class="streak-icon" viewBox="0 0 24 24" role="presentation" aria-hidden="true">
+          <path d="M12 2.2c.8 4.1 4.4 6.2 4.4 11.1a4.4 4.4 0 0 1-8.8 0c0-2.1 1.2-3.8 2.4-5.2.2 1.9 1.4 3 3 3.1C12.4 8 12 4.6 12 2.2Z" fill="currentColor"/>
+        </svg>
+        <span class="streak-label">Streak</span>
+        <strong id="streakCount">1</strong>
+        <span class="streak-unit">din</span>
+      </div>
+    </div>
+    <div class="tagline">
+      <div class="wrap">
+        <p>Virasat ke rang mein naya Gyaan — 2 minute mein padhne layak, roz thoda sa.</p>
+      </div>
+    </div>
+  </header>
+
+  <nav class="tab-nav" aria-label="Gyaan Gurukul tools">
+    <div class="wrap tabs-scroll">
+      <div class="tabs" role="tablist" aria-label="Tools">
+        <button class="tab is-active" id="tab-1" role="tab" aria-selected="true" aria-controls="panel-1" data-tab="1">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.7A2.7 2.7 0 0 1 6.7 3H19v16H6.7A2.7 2.7 0 0 0 4 21.7v-16Z"/><path d="M4 17.2A2.7 2.7 0 0 1 6.7 14.5H19"/></svg>
+          <span>Aaj ka Gyaan</span>
+        </button>
+        <button class="tab" id="tab-2" role="tab" aria-selected="false" aria-controls="panel-2" data-tab="2">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 11.2a8.2 8.2 0 0 1-8.2 8.2 9.4 9.4 0 0 1-3.8-.8L4 20l1.4-4.4a8 8 0 0 1-.9-4A8.2 8.2 0 0 1 11.3 3a8.2 8.2 0 0 1 9.2 8.2Z"/><path d="M9.2 11.2h.1M14.8 11.2h.1M12 8.6c1.2 0 2.1.8 2.1 1.9 0 1.4-2.1 2.3-2.1 4"/></svg>
+          <span>Kuch Bhi Pucho</span>
+        </button>
+        <button class="tab" id="tab-3" role="tab" aria-selected="false" aria-controls="panel-3" data-tab="3">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3.8h8.2L18 7.6v12.6H6V3.8Z"/><path d="M14 3.8v4.2h4.2"/><path d="M8.5 11.5h7M8.5 15h4.5"/></svg>
+          <span>Summarizer</span>
+        </button>
+        <button class="tab" id="tab-4" role="tab" aria-selected="false" aria-controls="panel-4" data-tab="4">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8.2" r="4.6"/><path d="m8.4 13.6-1.8 6.2 6.1-3.3 6.1 3.3-1.8-6.2"/></svg>
+          <span>Quiz Me</span>
+        </button>
+        <button class="tab" id="tab-5" role="tab" aria-selected="false" aria-controls="panel-5" data-tab="5">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.2" y="5" width="17.6" height="15.8" rx="2"/><path d="M8 3v4M16 3v4M3.2 10h17.6"/><path d="M7.5 14h2M11.5 14h2M15.5 14h2M7.5 17.5h2M11.5 17.5h2"/></svg>
+          <span>Seekhne ka Plan</span>
+        </button>
+        <button class="tab" id="tab-6" role="tab" aria-selected="false" aria-controls="panel-6" data-tab="6">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21v-7.2"/><path d="M12 13.4c-4.6 0-7.6-2.2-7.6-6.4 3.4 0 6.4 1.4 7.6 4 1.2-2.6 4.2-4 7.6-4 0 4.2-3 6.4-7.6 6.4Z"/><path d="M12 17.4c-2.8 0-4.8-1.4-4.8-4 1.9 0 3.5.9 4.8 2.6 1.3-1.7 3-2.6 4.8-2.6 0 2.6-2 4-4.8 4Z"/></svg>
+          <span>Gyaan Ped</span>
+        </button>
+      </div>
+    </div>
+  </nav>
+
+  <main class="wrap" id="main-content">
+    <section class="panel is-active" id="panel-1" role="tabpanel" aria-labelledby="tab-1" tabindex="0">
+      <div class="panel-head">
+        <p class="kicker">Tab 01 · Roz ka Gyaan</p>
+        <h2>Aaj ka Gyaan</h2>
+        <p class="panel-sub">Ek interesting topic — itihaas, vigyan, sanskriti ya technology. Do minute mein padhne layak; pehle padhe hue topics dobara nahi aayenge.</p>
+      </div>
+
+      <article class="topic-card" aria-live="polite">
+        <div class="topic-meta">
+          <span class="chip" id="topicCategory">Vigyan</span>
+          <span class="muted" id="topicTime">2 minute padhne ke liye</span>
+        </div>
+        <h3 id="topicTitle">Aaj ka Gyaan</h3>
+        <div class="topic-body" id="topicBody"></div>
+        <div class="takeaway">
+          <span class="takeaway-label">Khayal rakho</span>
+          <p id="topicTakeaway"></p>
+        </div>
+        <div class="topic-actions">
+          <button class="btn btn-primary" id="nextTopicBtn" type="button">Naya Gyaan dhoondo</button>
+          <button class="btn btn-ghost" id="quizThisTopicBtn" type="button">Is par quiz karo</button>
+        </div>
+      </article>
+      <p class="hint" id="topicHint">Topic save ho jata hai taaki Quiz Me mein use kar sake.</p>
+    </section>
+
+    <section class="panel" id="panel-2" role="tabpanel" aria-labelledby="tab-2" tabindex="0" hidden>
+      <div class="panel-head">
+        <p class="kicker">Tab 02 · Kuch Bhi Pucho</p>
+        <h2>Kuch Bhi Pucho</h2>
+        <p class="panel-sub">Topic likho aur level chuno. AI simple Hinglish mein samjhega. Jawab ke baad woh topic Quiz Me mein save rahega.</p>
+      </div>
+
+      <div class="grid-2">
+        <form class="card" id="askForm" novalidate>
+          <label class="field-label" for="askTopic">Aapka sawaal ya topic</label>
+          <textarea id="askTopic" rows="4" placeholder="Jaise: Why does the sky look blue?" required></textarea>
+
+          <label class="field-label" for="askLevel">Level</label>
+          <select id="askLevel">
+            <option value="easy">Bacche jaisi aasaan</option>
+            <option value="normal" selected>Normal</option>
+            <option value="detail">Detail</option>
+          </select>
+
+          <button class="btn btn-primary btn-block" id="askBtn" type="submit">AI samjhaye</button>
+          <p class="hint">AI features ke liye site par API key configured honi chahiye.</p>
+        </form>
+
+        <div class="card result-card">
+          <div class="result-head">
+            <h3>Jawab</h3>
+            <span class="pill" id="askStatus">Ready</span>
+          </div>
+          <div class="output placeholder" id="askOutput">Yahan AI ka jawab aayega...</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="panel" id="panel-3" role="tabpanel" aria-labelledby="tab-3" tabindex="0" hidden>
+      <div class="panel-head">
+        <p class="kicker">Tab 03 · Summarizer</p>
+        <h2>Summarizer</h2>
+        <p class="panel-sub">Lamba article ya notes paste karo. Main points ke saath ek chhota gist mil jayegi. Bahut lamba text par limit ka message dikhayega.</p>
+      </div>
+
+      <div class="card">
+        <div class="label-row">
+          <label class="field-label" for="summaryInput">Article ya notes yahan paste karo</label>
+          <span class="char-count" id="charCount">0 / 20000</span>
+        </div>
+        <textarea id="summaryInput" rows="10" placeholder="Yahan lamba article ya notes paste karo..."></textarea>
+        <div class="btn-row">
+          <button class="btn btn-primary" id="summaryBtn" type="button">Mukhya points nikaalo</button>
+          <button class="btn btn-ghost" id="clearSummaryBtn" type="button">Saaf karo</button>
+        </div>
+        <div class="notice" id="summaryMessage" role="status" hidden></div>
+        <div class="summary-output" id="summaryOutput" hidden>
+          <p class="gist" id="summaryGist"></p>
+          <h4>Mukhya points</h4>
+          <ul class="points-list" id="summaryPoints"></ul>
+        </div>
+      </div>
+    </section>
+
+    <section class="panel" id="panel-4" role="tabpanel" aria-labelledby="tab-4" tabindex="0" hidden>
+      <div class="panel-head">
+        <p class="kicker">Tab 04 · Quiz Me</p>
+        <h2>Quiz Me</h2>
+        <p class="panel-sub">Jab tak aapne kuch padha ya kuch pucha hai, wahi topic par 5 MCQ bane. Har sawaal ka 4 options hain; ant mein score, sahi jawab aur pass/fail.</p>
+      </div>
+
+      <div class="card" id="quizStart">
+        <h3>Kaunse topic par quiz?</h3>
+        <p class="muted">Aaj ka Gyaan ya Kuch Bhi Pucho mein jiska topic save ho, yahan select hoga.</p>
+        <div class="quiz-setup">
+          <label class="field-label" for="quizTopicSelect">Topic chuno</label>
+          <select id="quizTopicSelect"></select>
+          <button class="btn btn-primary" id="startQuizBtn" type="button">5 sawaal ka quiz shuru karo</button>
+        </div>
+        <div class="empty" id="quizEmpty">
+          <p>Abhi koi topic save nahi hai.</p>
+          <div class="btn-row">
+            <button class="btn btn-ghost" id="emptyToGyaan" type="button">Aaj ka Gyaan dekho</button>
+            <button class="btn btn-ghost" id="emptyToAsk" type="button">Kuch Bhi Pucho</button>
+          </div>
+        </div>
+        <p class="hint" id="quizNote" role="status" hidden></p>
+      </div>
+
+      <div class="card" id="quizPlay" hidden>
+        <div class="quiz-top">
+          <span class="pill" id="quizTopicLabel">Topic</span>
+          <span class="muted" id="quizProgress">Sawaal 1/5</span>
+        </div>
+        <h3 id="quizQuestion">Question</h3>
+        <div class="options" id="quizOptions"></div>
+        <div class="feedback" id="quizFeedback" role="status" hidden></div>
+        <div class="quiz-actions">
+          <button class="btn btn-primary" id="nextQuestionBtn" type="button" hidden>Agla sawaal</button>
+        </div>
+      </div>
+
+      <div class="card" id="quizResult" hidden>
+        <p class="kicker" id="quizResultKicker">Result</p>
+        <h3 id="quizScore">Score</h3>
+        <p id="quizResultMessage"></p>
+        <div class="review" id="quizReview"></div>
+        <div class="quiz-actions">
+          <button class="btn btn-primary" id="retryQuizBtn" type="button">Dubara karo</button>
+          <button class="btn btn-ghost" id="quizOtherTopicBtn" type="button">Doosra topic chuno</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="panel" id="panel-5" role="tabpanel" aria-labelledby="tab-5" tabindex="0" hidden>
+      <div class="panel-head">
+        <p class="kicker">Tab 05 · Seekhne ka Plan</p>
+        <h2>Seekhne ka Plan</h2>
+        <p class="panel-sub">Apna goal aur din likho. Day-wise practical plan milega. AI available nahi to basic fallback plan banayega.</p>
+      </div>
+
+      <div class="grid-2">
+        <form class="card" id="planForm" novalidate>
+          <label class="field-label" for="planGoal">Aapka goal</label>
+          <input id="planGoal" type="text" placeholder="Jaise: AI ke basics seekhna" required>
+
+          <label class="field-label" for="planDays">Kitne din?</label>
+          <input id="planDays" type="number" min="1" max="365" step="1" value="7" required>
+
+          <button class="btn btn-primary btn-block" id="planBtn" type="submit">Plan banao</button>
+          <p class="hint">Example: 7 din mein AI seekhna hai.</p>
+        </form>
+
+        <div class="card result-card">
+          <div class="result-head">
+            <h3>Aapka plan</h3>
+            <span class="pill" id="planStatus">Ready</span>
+          </div>
+          <div class="output placeholder" id="planOutput">Yahan day-wise plan aayega...</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="panel" id="panel-6" role="tabpanel" aria-labelledby="tab-6" tabindex="0" hidden>
+      <div class="panel-head">
+        <p class="kicker">Tab 06 · Gyaan Ped</p>
+        <h2>Gyaan Ped</h2>
+        <p class="panel-sub">Har naye quiz pass karne par ped par ek patta badhta hai. Patte aapke browser mein rehte hain (localStorage).</p>
+      </div>
+
+      <div class="ped-layout">
+        <div class="card ped-card">
+          <h3>Aapka Gyaan Ped</h3>
+          <p class="muted">Shuruaat ek chhote ped se. Naye quiz par patte badhte jayenge.</p>
+          <svg id="gyaanTree" viewBox="0 0 400 440" role="img" aria-label="Aapka Gyaan Ped">
+            <defs>
+              <linearGradient id="leafGold" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0" stop-color="#e7c87c"/>
+                <stop offset="1" stop-color="#c9a24a"/>
+              </linearGradient>
+              <linearGradient id="leafSaffron" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0" stop-color="#f0a05a"/>
+                <stop offset="1" stop-color="#d9772b"/>
+              </linearGradient>
+            </defs>
+            <ellipse cx="200" cy="414" rx="112" ry="14" fill="rgba(74,45,27,.10)"/>
+            <g id="treeBranches" fill="none" stroke="#5d3a24" stroke-linecap="round">
+              <path d="M200 408V252" stroke-width="13"/>
+              <path d="M200 334c-20-8-38-26-56-54" stroke-width="7"/>
+              <path d="M200 314c20-10 38-30 56-58" stroke-width="7"/>
+              <path d="M200 276c-16-22-28-44-36-72" stroke-width="5"/>
+              <path d="M200 258c16-20 28-42 36-70" stroke-width="5"/>
+              <path d="M200 238v-62" stroke-width="4"/>
+              <path d="M148 286l-16-22M252 282l18-24M170 218l-18-26M232 210l20-28" stroke-width="3"/>
+            </g>
+            <g id="treeLeaves"></g>
+          </svg>
+          <div class="ped-stats">
+            <div><strong id="leafCount">0</strong><span>patte</span></div>
+            <div><strong id="passCount">0</strong><span>quiz pass</span></div>
+          </div>
+          <button class="btn btn-primary btn-block" id="pedQuizBtn" type="button">Quiz pass karo, patta jodo</button>
+        </div>
+
+        <aside class="card ped-side">
+          <h3>Kaise badhta hai?</h3>
+          <ol class="steps">
+            <li>Quiz Me mein ek topic chuno.</li>
+            <li>5 sawaalon ka jawab do.</li>
+            <li>3 ya zyada sahi karo to pass.</li>
+            <li>Naye topic ka pass hone par ek patta jodo.</li>
+          </ol>
+          <div class="legend">
+            <span class="legend-leaf legend-gold" aria-hidden="true"></span>
+            <span>Naya pass = naya patta</span>
+          </div>
+          <p class="hint">Ek hi topic ka quiz dobara pass karne par naya patta nahi badhega. Retake par score dobara dikhayega.</p>
+          <button class="btn btn-ghost btn-block" id="pedResetBtn" type="button">Progress reset karo</button>
+        </aside>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap">
+      <p>Gyaan Gurukul AI · Sirf HTML, CSS aur JavaScript · Koi database nahi.</p>
+      <p class="footer-small">Data browser ke localStorage mein rehta hai. AI jawab configured API provider tak ja sakte hain.</p>
+    </div>
+  </footer>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <noscript><p class="noscript">Is tool ke liye JavaScript chahiye.</p></noscript>
+
+  <script src="script.js"></script>
+</body>
+</html>
