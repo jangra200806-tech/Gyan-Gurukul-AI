@@ -6,8 +6,9 @@ Roz kuch naya seekhne wala tool. Sirf HTML, CSS aur JavaScript (koi React nahi, 
 
 - `index.html` - structure, header, tabs, panels
 - `style.css` - heritage design (cream, deep brown, saffron, gold)
-- `script.js` - logic, curated topics, summarizer, quiz, plan, Gyaan Ped
+- `script.js` - logic, curated topics, summarizer, quiz, plan, Gyaan Ped, AI Duniya
 - `api/gyaan.js` - Vercel serverless AI function
+- `api/news.js` - AI news RSS fetcher (Vercel serverless)
 - `.env.local` - local env reference (gitignored)
 - `.gitignore`
 - `README.md`
@@ -44,6 +45,7 @@ Vercel dashboard -> Project -> Settings -> Environment Variables:
 4. Quiz Me - 5 MCQ, 4 options, score + correct answers, 3+ = pass
 5. Seekhne ka Plan - goal + days, day-wise plan (AI + fallback)
 6. Gyaan Ped - SVG tree, one leaf per new passed quiz
+7. AI Duniya - latest AI news (Google News RSS), AI concepts (simple Hindi), AI sawaal (chip suggestions), AI quiz (ai-basics topic)
 
 ## Customize
 
