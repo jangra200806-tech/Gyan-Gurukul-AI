@@ -1573,31 +1573,45 @@ async function runPlan(goal, days) {
   }
 }
 
+function bind(selector, type, handler) {
+  const el = typeof selector === 'string' ? $(selector) : selector;
+  if (!el) return null;
+  el.addEventListener(type, handler);
+  return el;
+}
+
+function goToGyaan() {
+  switchTab(1, false);
+  const target = $('.tab-nav');
+  if (!target) return;
+  const reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  target.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'start' });
+}
+
 function bindEvents() {
   const tabs = $$('.tab');
-  const tabList = $('.tabs');
   tabs.forEach(function (tab) {
-    tab.addEventListener('click', function () {
+    bind(tab, 'click', function () {
       switchTab(Number(tab.dataset.tab), false);
     });
   });
-  if (tabList) {
-    tabList.addEventListener('keydown', function (event) {
-      const current = tabs.indexOf(document.activeElement);
-      if (current === -1) return;
-      let next = null;
-      if (event.key === 'ArrowRight') next = (current + 1) % tabs.length;
-      else if (event.key === 'ArrowLeft') next = (current - 1 + tabs.length) % tabs.length;
-      else if (event.key === 'Home') next = 0;
-      else if (event.key === 'End') next = tabs.length - 1;
-      if (next === null) return;
-      event.preventDefault();
-      tabs[next].focus();
-      switchTab(Number(tabs[next].dataset.tab), false);
-    });
-  }
-  $('#nextTopicBtn').addEventListener('click', showNextTopic);
-  $('#quizThisTopicBtn').addEventListener('click', function () {
+  bind('.tabs', 'keydown', function (event) {
+    const current = tabs.indexOf(document.activeElement);
+    if (current === -1) return;
+    let next = null;
+    if (event.key === 'ArrowRight') next = (current + 1) % tabs.length;
+    else if (event.key === 'ArrowLeft') next = (current - 1 + tabs.length) % tabs.length;
+    else if (event.key === 'Home') next = 0;
+    else if (event.key === 'End') next = tabs.length - 1;
+    if (next === null) return;
+    event.preventDefault();
+    tabs[next].focus();
+    switchTab(Number(tabs[next].dataset.tab), false);
+  });
+
+  bind('#heroStartBtn', 'click', goToGyaan);
+  bind('#nextTopicBtn', 'click', showNextTopic);
+  bind('#quizThisTopicBtn', 'click', function () {
     if (!currentTopic) return;
     switchTab(4, false);
     $('#quizPlay').hidden = true;
@@ -1606,34 +1620,46 @@ function bindEvents() {
     renderQuizOptions();
     $('#quizTopicSelect').value = currentTopic.id;
   });
-  $('#askForm').addEventListener('submit', handleAsk);
-  $('#summaryInput').addEventListener('input', function () {
+
+  bind('#askForm', 'submit', handleAsk);
+  bind('#askBtn', 'click', function (event) {
+    event.preventDefault();
+    handleAsk();
+  });
+  bind('#planForm', 'submit', handlePlan);
+  bind('#planBtn', 'click', function (event) {
+    event.preventDefault();
+    handlePlan();
+  });
+
+  bind('#summaryInput', 'input', function () {
     updateCharCount();
     $('#summaryOutput').hidden = true;
   });
-  $('#summaryBtn').addEventListener('click', handleSummarize);
-  $('#clearSummaryBtn').addEventListener('click', function () {
+  bind('#summaryBtn', 'click', handleSummarize);
+  bind('#clearSummaryBtn', 'click', function () {
     $('#summaryInput').value = '';
     updateCharCount();
     $('#summaryOutput').hidden = true;
     $('#summaryMessage').hidden = true;
     $('#summaryInput').focus();
   });
-  $('#startQuizBtn').addEventListener('click', startQuiz);
-  $('#nextQuestionBtn').addEventListener('click', nextQuestion);
-  $('#retryQuizBtn').addEventListener('click', retryQuiz);
-  $('#quizOtherTopicBtn').addEventListener('click', function () { showQuizStart(); });
-  $('#emptyToGyaan').addEventListener('click', function () { switchTab(1, false); });
-  $('#emptyToAsk').addEventListener('click', function () { switchTab(2, false); });
-  $('#planForm').addEventListener('submit', handlePlan);
-  $('#pedQuizBtn').addEventListener('click', function () {
+
+  bind('#startQuizBtn', 'click', startQuiz);
+  bind('#nextQuestionBtn', 'click', nextQuestion);
+  bind('#retryQuizBtn', 'click', retryQuiz);
+  bind('#quizOtherTopicBtn', 'click', function () { showQuizStart(); });
+  bind('#emptyToGyaan', 'click', function () { switchTab(1, false); });
+  bind('#emptyToAsk', 'click', function () { switchTab(2, false); });
+
+  bind('#pedQuizBtn', 'click', function () {
     switchTab(4, false);
     $('#quizPlay').hidden = true;
     $('#quizResult').hidden = true;
     $('#quizStart').hidden = false;
     renderQuizOptions();
   });
-  $('#pedResetBtn').addEventListener('click', function () {
+  bind('#pedResetBtn', 'click', function () {
     if (!window.confirm('Aapke saare patte aur pass history reset kar dein? Yeh undo nahi ho sakta.')) return;
     writeJSON(STORAGE.passed, []);
     writeJSON(STORAGE.passLog, []);
@@ -1641,108 +1667,63 @@ function bindEvents() {
     showToast('Progress reset ho gaya.');
   });
 
-  $('#copyTopicBtn').addEventListener('click', async function () {
+  bind('#copyTopicBtn', 'click', async function () {
     if (!currentTopic) return;
     const text = currentTopic.title + '\n\n' + currentTopic.body.join('\n\n') + '\n\n' + 'Khayal rakho: ' + currentTopic.takeaway;
     const ok = await copyText(text);
     showToast(ok ? 'Topic copy ho gaya.' : 'Copy nahi ho paya.');
   });
-
-  $('#copyAskBtn').addEventListener('click', async function () {
+  bind('#copyAskBtn', 'click', async function () {
     const output = $('#askOutput');
     const ok = await copyText(output ? output.textContent : '');
     showToast(ok ? 'Jawab copy ho gaya.' : 'Copy nahi ho paya.');
   });
-
-  $('#copySummaryBtn').addEventListener('click', async function () {
+  bind('#copySummaryBtn', 'click', async function () {
     const gist = $('#summaryGist').textContent;
     const points = $$('#summaryPoints li').map(function (li) { return '- ' + li.textContent; }).join('\n');
     const ok = await copyText(gist + '\n\n' + points);
     showToast(ok ? 'Points copy ho gaye.' : 'Copy nahi ho paya.');
   });
-
-  $('#copyPlanBtn').addEventListener('click', async function () {
+  bind('#copyPlanBtn', 'click', async function () {
     const output = $('#planOutput');
     const ok = await copyText(output ? output.innerText : '');
     showToast(ok ? 'Plan copy ho gaya.' : 'Copy nahi ho paya.');
   });
 
-  const askRetry = $('#askRetryBtn');
-  if (askRetry) {
-    askRetry.addEventListener('click', function () {
-      if (lastAsk) {
-        $('#askTopic').value = lastAsk.topic;
-        $('#askLevel').value = lastAsk.level;
-        runAsk(lastAsk.topic, lastAsk.level);
-      }
-    });
-  }
+  bind('#askRetryBtn', 'click', function () {
+    if (!lastAsk) return;
+    $('#askTopic').value = lastAsk.topic;
+    $('#askLevel').value = lastAsk.level;
+    runAsk(lastAsk.topic, lastAsk.level);
+  });
+  bind('#planRetryBtn', 'click', function () {
+    if (!lastPlan) return;
+    $('#planGoal').value = lastPlan.goal;
+    $('#planDays').value = lastPlan.days;
+    runPlan(lastPlan.goal, lastPlan.days);
+  });
 
-  const planRetry = $('#planRetryBtn');
-  if (planRetry) {
-    planRetry.addEventListener('click', function () {
-      if (lastPlan) {
-        $('#planGoal').value = lastPlan.goal;
-        $('#planDays').value = lastPlan.days;
-        runPlan(lastPlan.goal, lastPlan.days);
-      }
-    });
-  }
-
-  const aiNewsRetry = $('#aiNewsRetryBtn');
-  if (aiNewsRetry) aiNewsRetry.addEventListener('click', loadAiNews);
-
-  const aiGyaanBtn = $('#aiGyaanBtn');
-  if (aiGyaanBtn) aiGyaanBtn.addEventListener('click', aiGyaan);
-
-  const aiSawaalBtn = $('#aiSawaalBtn');
-  if (aiSawaalBtn) aiSawaalBtn.addEventListener('click', aiSawaal);
-
-  const aiSawaalInput = $('#aiSawaalInput');
-  if (aiSawaalInput) {
-    aiSawaalInput.addEventListener('keydown', function (e) {
-      if (e.key === 'Enter') aiSawaal();
-    });
-  }
-
-  const aiChips = $('#aiChips');
-  if (aiChips) {
-    aiChips.addEventListener('click', function (e) {
-      const btn = e.target.closest('.chip-btn');
-      if (!btn) return;
-      const q = btn.getAttribute('data-q') || btn.textContent;
-      $('#aiSawaalInput').value = q;
+  bind('#aiNewsRetryBtn', 'click', loadAiNews);
+  bind('#aiGyaanBtn', 'click', aiGyaan);
+  bind('#aiSawaalBtn', 'click', aiSawaal);
+  bind('#aiSawaalInput', 'keydown', function (event) {
+    if (event.key === 'Enter') {
+      event.preventDefault();
       aiSawaal();
-    });
-  }
-
-  const aiQuizBtn = $('#aiQuizBtn');
-  if (aiQuizBtn) {
-    aiQuizBtn.addEventListener('click', function () {
-      const topic = TOPICS.find(function (t) { return t.id === 'ai-basics'; });
-      if (!topic) return;
-      switchTab(4, false);
-      beginQuiz(topic, topic.questions);
-    });
-  }
-
-  var shuruBtn = $('#heroStartBtn');
-  if (shuruBtn) shuruBtn.addEventListener('click', function () { switchTab(1, false); });
-}
-
-function initTilt() {
-  if (window.matchMedia && (window.matchMedia('(prefers-reduced-motion: reduce)').matches || window.matchMedia('(max-width: 760px)').matches)) return;
-  const cards = $$('.card, .topic-card');
-  cards.forEach(function (card) {
-    card.addEventListener('mousemove', function (event) {
-      const rect = card.getBoundingClientRect();
-      const x = (event.clientX - rect.left) / rect.width - 0.5;
-      const y = (event.clientY - rect.top) / rect.height - 0.5;
-      card.style.transform = 'perspective(900px) rotateY(' + (x * 8).toFixed(2) + 'deg) rotateX(' + (-y * 8).toFixed(2) + 'deg) translateZ(8px)';
-    });
-    card.addEventListener('mouseleave', function () {
-      card.style.transform = '';
-    });
+    }
+  });
+  bind('#aiChips', 'click', function (event) {
+    const btn = event.target.closest('.chip-btn');
+    if (!btn) return;
+    const q = btn.getAttribute('data-q') || btn.textContent;
+    $('#aiSawaalInput').value = q;
+    aiSawaal();
+  });
+  bind('#aiQuizBtn', 'click', function () {
+    const topic = TOPICS.find(function (t) { return t.id === 'ai-basics'; });
+    if (!topic) return;
+    switchTab(4, false);
+    beginQuiz(topic, topic.questions);
   });
 }
 
@@ -1936,17 +1917,25 @@ async function aiSawaal() {
 }
 
 function init() {
-  updateStreak();
-  renderStreak();
-  renderPed();
-  renderQuizOptions();
-  updateCharCount();
-  renderTopic(pickTopic());
+  // Buttons pehle bind hote hain, taaki kisi render error se saare controls na rukein.
   bindEvents();
-  initTilt();
   initRipples();
   initTypewriter();
-  revealHeadings();
+  [
+    updateStreak,
+    renderStreak,
+    renderPed,
+    renderQuizOptions,
+    updateCharCount,
+    function () { renderTopic(pickTopic()); },
+    revealHeadings
+  ].forEach(function (step) {
+    try {
+      step();
+    } catch (error) {
+      console.error('Gyaan Gurukul init step failed:', error);
+    }
+  });
 }
 
 if (document.readyState === 'loading') {

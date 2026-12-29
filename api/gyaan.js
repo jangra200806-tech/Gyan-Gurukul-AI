@@ -34,9 +34,11 @@ function validQuestions(data) {
 }
 
 function validPlan(data, days) {
-  const plan = data && data.plan && Array.isArray(data.plan.days) ? data.plan : null;
-  if (!plan || plan.days.length !== days) return null;
-  const out = plan.days.map(function (d, i) {
+  const rawDays = data && Array.isArray(data.days)
+    ? data.days
+    : (data && data.plan && Array.isArray(data.plan.days) ? data.plan.days : null);
+  if (!rawDays || rawDays.length !== days) return null;
+  const out = rawDays.map(function (d, i) {
     if (!d || typeof d.focus !== 'string') return null;
     const tasks = Array.isArray(d.tasks) ? d.tasks.map(function (t) { return String(t).trim(); }).filter(Boolean) : [];
     if (!tasks.length) return null;
@@ -144,12 +146,20 @@ async function handlePlan(body) {
   const days = Number(body.days);
   if (!goal) return { ok: false, error: 'Goal required' };
   if (!Number.isInteger(days) || days < 1 || days > 365) return { ok: false, error: 'Days 1 se 365 ke beech' };
-  const system = 'You are a learning planner. Create a realistic day-wise plan. Return ONLY valid JSON matching {"days":[{"day":1,"focus":"...","tasks":["...","..."],"tip":"..."}]}. Exactly ' + days + ' days, practical tasks, in simple Hinglish. No extra text.';
+  if (days > 31) return { ok: false, error: '30 din se lamba plan offline fallback se banega' };
+  const system = 'You are a learning planner. Create a realistic day-wise plan. Return ONLY valid JSON matching {"days":[{"day":1,"focus":"...","tasks":["...","..."],"tip":"..."}]}. Exactly ' + days + ' days, practical tasks, in simple Hinglish. Keep every focus and tip under 8 words, and every task under 10 words. No extra text.';
   const user = 'Goal: ' + goal + '\nDays: ' + days + '\nCreate a day-wise plan.';
-  const result = await callAI(system, user, true, 1200);
+  const maxTokens = Math.min(4000, 700 + days * 140);
+  const result = await callAI(system, user, true, maxTokens);
   if (!result.ok) return result;
-  const parsed = extractJson(result.text);
-  const plan = validPlan(parsed, days);
+  let parsed = extractJson(result.text);
+  let plan = validPlan(parsed, days);
+  if (!plan) {
+    const retry = await callAI(system + ' Return valid JSON only, with exactly ' + days + ' day objects.', user, true, maxTokens);
+    if (!retry.ok) return retry;
+    parsed = extractJson(retry.text);
+    plan = validPlan(parsed, days);
+  }
   if (!plan) return { ok: false, error: 'Plan generate nahi hua; dobara try karein.' };
   return { ok: true, plan: plan };
 }
